@@ -1,8 +1,7 @@
-
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>KejaHub - Find a House in Kenya</title>
+<title>KejaFinder - Find a House in Kenya</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#f4f6f8;color:#17202a}
 header{background:#0b6e4f;color:#fff;padding:18px;text-align:center}
@@ -18,15 +17,16 @@ button.alt{background:#17202a}button.red{background:#c0392b}
 .house div{padding:14px}.price{color:#0b6e4f;font-size:22px;font-weight:bold}
 .wa{display:block;text-align:center;background:#25d366;color:#fff;padding:13px;border-radius:10px;text-decoration:none;font-weight:bold}
 .hidden{display:none}#preview{width:100%;border-radius:12px;margin-top:8px}
+footer{text-align:center;padding:24px 16px;color:#555;font-size:14px}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0}.check input{width:auto;margin-top:4px}
 </style></head><body>
-<header><h1>🏠 KejaHub</h1><p>Find bedsitters, singles & apartments near you</p></header>
+<header><h1>🏠 KejaFinder</h1><p>Find bedsitters, singles & apartments near you</p></header>
 <div class="wrap">
 <div class="card">
 <input id="search" placeholder="Search area, e.g. Roysambu">
 <select id="filterCounty"><option value="">All Counties</option></select>
 <select id="filterType"><option value="">All Types</option><option>Single Room</option><option>Bedsitter</option><option>1 Bedroom</option><option>2 Bedroom</option><option>3+ Bedroom</option></select>
 </div>
-
 <div class="card" id="authBox">
 <h2>Landlord Login</h2>
 <input id="email" type="email" placeholder="Email" required>
@@ -35,7 +35,6 @@ button.alt{background:#17202a}button.red{background:#c0392b}
 <button id="signupBtn" class="alt">Create Account</button>
 <p id="authMsg"></p>
 </div>
-
 <div class="card hidden" id="postBox">
 <h2>Post a House</h2><p id="userInfo"></p>
 <form id="houseForm">
@@ -49,24 +48,22 @@ button.alt{background:#17202a}button.red{background:#c0392b}
 <label><b>House Photo</b></label>
 <input id="photo" type="file" accept="image/*" required>
 <img id="preview" class="hidden">
+<label class="check"><input id="ownPhoto" type="checkbox" required><span>I confirm this photo is mine or I have permission to use it.</span></label>
 <button id="postBtn">Publish House</button>
 </form>
 <button id="logoutBtn" class="red">Logout</button>
 <p id="postMsg"></p>
 </div>
-
 <h2>Available Houses</h2>
 <div class="grid" id="listings">Loading...</div>
 </div>
-
+<footer>© 2026 KejaFinder. All rights reserved.<br>Photos belong to their respective owners. Do not copy listings without permission.</footer>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import{getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import{getFirestore,collection,addDoc,getDocs,query,orderBy,serverTimestamp,deleteDoc,doc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
 const firebaseConfig={apiKey:"AIzaSyDCSSahvsGTKpyK6u5PRONgH-2MauXsBbE",authDomain:"kejafinder-3c46a.firebaseapp.com",projectId:"kejafinder-3c46a",storageBucket:"kejafinder-3c46a.firebasestorage.app",messagingSenderId:"321289954774",appId:"1:321289954774:web:df8a34a9df8bbd30d07077"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
-const $=id=>document.getElementById(id);
 const counties="Mombasa,Kwale,Kilifi,Tana River,Lamu,Taita Taveta,Garissa,Wajir,Mandera,Marsabit,Isiolo,Meru,Tharaka Nithi,Embu,Kitui,Machakos,Makueni,Nyandarua,Nyeri,Kirinyaga,Muranga,Kiambu,Turkana,West Pokot,Samburu,Trans Nzoia,Uasin Gishu,Elgeyo Marakwet,Nandi,Baringo,Laikipia,Nakuru,Narok,Kajiado,Kericho,Bomet,Kakamega,Vihiga,Bungoma,Busia,Siaya,Kisumu,Homa Bay,Migori,Kisii,Nyamira,Nairobi".split(",");
 counties.forEach(c=>{filterCounty.innerHTML+=`<option>${c}</option>`;county.innerHTML+=`<option ${c=="Nairobi"?"selected":""}>${c}</option>`});
 let user=null,houses=[];
